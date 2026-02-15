@@ -50,47 +50,31 @@ export default function BarberDashboard() {
                     <Marker
                         key={`${booking.id}-${booking.status}`} // Force re-render on status change
                         coordinate={booking.clientLocation}
-                        tracksViewChanges={true}
+                        tracksViewChanges={false} // Performance optimization
+                        anchor={{ x: 0.5, y: 1 }} // Point the bottom center of the bubble to the coordinate
                         onPress={(e) => {
                             e.stopPropagation();
                             setSelectedBooking(booking);
                         }}
                     >
-                        {/* 
-                           ANDROID MAP FIX: 
-                           React Native Maps on Android snapshots the view. 
-                           If the view doesn't have explicit dimensions or relies on flex, 
-                           it often gets clipped or rendered with 0 size initially.
-                           We use a fixed-size container to force the bitmap size.
-                         */}
-                        {/* 
-                            ANDROID FIX: SVG MARKER
-                            Using pure View styling causes clipping on Android because of how the map snapshots the component.
-                            SVG renders as a single bitmap surface, which is much more robust for markers.
-                        */}
-                        <Svg width={100} height={40}>
-                            <Rect
-                                x="2"
-                                y="2"
-                                width="96"
-                                height="36"
-                                rx="18"
-                                fill="#1E3A34"
-                                stroke="white"
-                                strokeWidth="2"
+                        <StyledView className="items-center">
+                            {/* The Bubble */}
+                            <StyledView className="bg-primary px-4 py-2 rounded-2xl border-2 border-white shadow-lg flex-row items-center">
+                                <StyledText className="text-white font-bold text-sm">
+                                    {booking.price} MAD
+                                </StyledText>
+                            </StyledView>
+
+                            {/* The Pointer (Triangle) */}
+                            <StyledView
+                                className="bg-primary w-3 h-3 border-r-2 border-b-2 border-white"
+                                style={{
+                                    transform: [{ rotate: '45deg' }],
+                                    marginTop: -6, // Overlap slightly with the bubble
+                                    zIndex: -1
+                                }}
                             />
-                            <SvgText
-                                x="50"
-                                y="24"
-                                fill="white"
-                                fontSize="13"
-                                fontWeight="bold"
-                                textAnchor="middle"
-                                alignmentBaseline="middle"
-                            >
-                                {booking.price} MAD
-                            </SvgText>
-                        </Svg>
+                        </StyledView>
                     </Marker>
                 ))}
             </MapView>
